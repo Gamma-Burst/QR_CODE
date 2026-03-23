@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidensia Parfum — QR Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;1,200;1,300&family=Cinzel:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: radial-gradient(ellipse at center, #1a1208 0%, #0a0805 60%, #050402 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  width: 405px;
+  height: 720px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0d0b08 0%, #060402 45%, #0b0906 100%);
+  border: 1px solid rgba(201,165,90,0.25);
+  flex-shrink: 0;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(201,165,90,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 20% at 50% 100%, rgba(201,165,90,0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#smokeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  z-index: 5;
+}
+.c-tl { top:14px; left:14px; border-top:1px solid #C9A55A; border-left:1px solid #C9A55A; }
+.c-tr { top:14px; right:14px; border-top:1px solid #C9A55A; border-right:1px solid #C9A55A; }
+.c-bl { bottom:14px; left:14px; border-bottom:1px solid #C9A55A; border-left:1px solid #C9A55A; }
+.c-br { bottom:14px; right:14px; border-bottom:1px solid #C9A55A; border-right:1px solid #C9A55A; }
+
+.content {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 52px 36px 44px;
+}
+
+.top-orn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: riseIn 1s ease 0.2s forwards;
+}
+.orn-line { width: 52px; height: 1px; }
+.orn-line-l { background: linear-gradient(90deg, transparent, #C9A55A); }
+.orn-line-r { background: linear-gradient(90deg, #C9A55A, transparent); }
+.orn-diamond { width: 5px; height: 5px; background: #C9A55A; transform: rotate(45deg); flex-shrink:0; }
+.orn-dot { width: 3px; height: 3px; background: rgba(201,165,90,0.5); transform: rotate(45deg); flex-shrink:0; }
+
+.brand {
+  text-align: center;
+  margin-bottom: 6px;
+  opacity: 0;
+  animation: riseIn 1s ease 0.5s forwards;
+}
+.brand-name {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: 14px;
+  color: #E8C87C;
+  position: relative;
+  overflow: hidden;
+}
+.brand-name::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -120%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  animation: shimmer 4s ease 2.5s infinite;
+}
+.brand-parfum {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  font-weight: 200;
+  letter-spacing: 9px;
+  color: rgba(201,165,90,0.6);
+  margin-top: 5px;
+}
+
+.tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 200;
+  color: rgba(201,165,90,0.4);
+  letter-spacing: 3px;
+  margin-bottom: 34px;
+  opacity: 0;
+  animation: riseIn 1s ease 0.8s forwards;
+}
+
+.qr-outer {
+  opacity: 0;
+  animation: riseIn 1.2s ease 1.1s forwards;
+  position: relative;
+}
+.qr-frame {
+  position: relative;
+  padding: 18px;
+  border: 1px solid rgba(201,165,90,0.18);
+  background: rgba(201,165,90,0.03);
+}
+.qr-frame::before { content:''; position:absolute; top:-1px; left:-1px; width:18px; height:18px; border-top:2px solid #C9A55A; border-left:2px solid #C9A55A; }
+.qr-frame::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:18px; height:18px; border-bottom:2px solid #C9A55A; border-right:2px solid #C9A55A; }
+.qr-extra-tr { position:absolute; top:-1px; right:-1px; width:18px; height:18px; border-top:2px solid #C9A55A; border-right:2px solid #C9A55A; }
+.qr-extra-bl { position:absolute; bottom:-1px; left:-1px; width:18px; height:18px; border-bottom:2px solid #C9A55A; border-left:2px solid #C9A55A; }
+
+.scan-beam {
+  position: absolute;
+  left: 18px; right: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,165,90,0.9), transparent);
+  box-shadow: 0 0 6px rgba(201,165,90,0.5), 0 0 12px rgba(201,165,90,0.2);
+  top: 18px;
+  animation: scanBeam 2.8s cubic-bezier(0.4,0,0.6,1) 2.8s infinite;
+  pointer-events: none;
+}
+
+#qrcode canvas, #qrcode img { display: block; }
+
+.mid-sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 8px;
+  opacity: 0;
+  animation: riseIn 1s ease 1.5s forwards;
+  width: 100%;
+  justify-content: center;
+}
+.sep-line { width: 44px; height: 1px; background: rgba(201,165,90,0.2); }
+.sep-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 9px;
+  font-weight: 200;
+  letter-spacing: 4px;
+  color: rgba(201,165,90,0.45);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bottom-block {
+  margin-top: auto;
+  text-align: center;
+  opacity: 0;
+  animation: riseIn 1s ease 1.8s forwards;
+}
+.url-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  font-weight: 200;
+  letter-spacing: 3.5px;
+  color: rgba(201,165,90,0.5);
+}
+
+.bot-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  opacity: 0;
+  animation: riseIn 1s ease 2s forwards;
+}
+.bot-line { width: 70px; height: 1px; }
+.bot-line-l { background: linear-gradient(90deg, transparent, rgba(201,165,90,0.4)); }
+.bot-line-r { background: linear-gradient(90deg, rgba(201,165,90,0.4), transparent); }
+.bot-d { width: 4px; height: 4px; background: rgba(201,165,90,0.5); transform: rotate(45deg); flex-shrink:0; }
+
+/* Keyframes */
+@keyframes riseIn {
+  from { opacity:0; transform: translateY(14px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { left: -120%; }
+  100% { left: 220%; }
+}
+@keyframes scanBeam {
+  0%   { top: 18px;  opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { top: calc(100% - 19px); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <canvas id="smokeCanvas"></canvas>
+
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div class="content">
+
+    <div class="top-orn">
+      <div class="orn-line orn-line-l"></div>
+      <div class="orn-dot"></div>
+      <div class="orn-diamond"></div>
+      <div class="orn-dot"></div>
+      <div class="orn-line orn-line-r"></div>
+    </div>
+
+    <div class="brand">
+      <span class="brand-name">EVIDENSIA</span>
+      <span class="brand-parfum">P A R F U M</span>
+    </div>
+
+    <p class="tagline">L'essence du raffinement</p>
+
+    <div class="qr-outer">
+      <div class="qr-frame">
+        <div class="qr-extra-tr"></div>
+        <div class="qr-extra-bl"></div>
+        <div class="scan-beam"></div>
+        <div id="qrcode"></div>
+      </div>
+    </div>
+
+    <div class="mid-sep">
+      <div class="sep-line"></div>
+      <span class="sep-text">Scanner pour découvrir</span>
+      <div class="sep-line"></div>
+    </div>
+
+    <div class="bottom-block">
+      <div class="url-text">evidensia-parfum.com</div>
+    </div>
+
+    <div class="bot-orn">
+      <div class="bot-line bot-line-l"></div>
+      <div class="bot-d"></div>
+      <div class="bot-d" style="opacity:0.4;transform:rotate(45deg) scale(0.6)"></div>
+      <div class="bot-d"></div>
+      <div class="bot-line bot-line-r"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// QR Code
+new QRCode(document.getElementById('qrcode'), {
+  text: 'https://evidensia-parfum.com/',
+  width: 200,
+  height: 200,
+  colorDark: '#C9A55A',
+  colorLight: '#060402',
+  correctLevel: QRCode.CorrectLevel.H
+});
+
+// Smoke particles
+const canvas = document.getElementById('smokeCanvas');
+const ctx = canvas.getContext('2d');
+function resize() {
+  canvas.width  = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+resize();
+
+class Wisp {
+  constructor(stagger) {
+    this.stagger = stagger || 0;
+    this.init();
+    this.life = Math.random() * this.maxLife;
+  }
+  init() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height * (0.6 + Math.random() * 0.4);
+    this.r = Math.random() * 55 + 25;
+    this.vy = -(Math.random() * 0.35 + 0.1);
+    this.vx = (Math.random() - 0.5) * 0.25;
+    this.life = 0;
+    this.maxLife = Math.random() * 500 + 350;
+    this.alpha = Math.random() * 0.055 + 0.01;
+  }
+  tick() {
+    this.life++;
+    this.y += this.vy;
+    this.x += this.vx;
+    this.r += 0.08;
+    if (this.life >= this.maxLife) this.init();
+  }
+  draw() {
+    const progress = this.life / this.maxLife;
+    const a = this.alpha * Math.sin(progress * Math.PI);
+    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r);
+    g.addColorStop(0, `rgba(201,165,90,${a})`);
+    g.addColorStop(0.5, `rgba(180,140,70,${a * 0.4})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+const wisps = Array.from({length: 18}, (_, i) => new Wisp(i * 40));
+
+(function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  wisps.forEach(w => { w.tick(); w.draw(); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
